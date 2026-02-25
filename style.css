@@ -37,8 +37,63 @@ body {
     border-radius: 16px;
 }
 
-.hidden {
-    display: none !important;
+.toggle-auth {
+    margin-top: 20px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.toggle-auth a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* Admin Dashboard Styles */
+.admin-card {
+    border: 1px solid rgba(0, 255, 136, 0.2);
+}
+
+.table-container {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-table th, .admin-table td {
+    padding: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.admin-table th {
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+}
+
+.status-tag {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.status-tag.in { background: rgba(0, 255, 136, 0.15); color: #00ff88; }
+.status-tag.out { background: rgba(255, 77, 77, 0.15); color: #ff4d4d; }
+.status-tag.breakfast, .status-tag.snack { background: rgba(255, 204, 0, 0.15); color: #ffcc00; }
+.status-tag.none { background: rgba(255, 255, 255, 0.1); color: gray; }
+
+.map-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 0.85rem;
+    border-bottom: 1px dashed var(--primary);
 }
 
 /* Auth View */

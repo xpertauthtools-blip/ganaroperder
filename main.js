@@ -5,12 +5,17 @@ const DOM = {
     authView: document.getElementById('auth-view'),
     dashboardView: document.getElementById('dashboard-view'),
     authForm: document.getElementById('auth-form'),
+    registerForm: document.getElementById('register-form'),
+    showRegister: document.getElementById('show-register'),
+    showLogin: document.getElementById('show-login'),
     welcomeMsg: document.getElementById('welcome-msg'),
     logoutBtn: document.getElementById('logout-btn'),
     timerDisplay: document.getElementById('total-worked-today'),
     currentStatus: document.getElementById('current-status'),
     dailyLogs: document.getElementById('daily-logs'),
     monthSelector: document.getElementById('month-selector'),
+    adminSection: document.getElementById('admin-section'),
+    adminTableBody: document.getElementById('admin-table-body'),
     stats: {
         workDay: document.getElementById('stats-work-day'),
         breakDay: document.getElementById('stats-break-day'),
@@ -23,7 +28,11 @@ const UI = {
     showView(viewName) {
         DOM.authView.classList.add('hidden');
         DOM.dashboardView.classList.add('hidden');
-        if (viewName === 'auth') DOM.authView.classList.remove('hidden');
+        if (viewName === 'auth') {
+            DOM.authView.classList.remove('hidden');
+            DOM.authForm.classList.remove('hidden');
+            DOM.registerForm.classList.add('hidden');
+        }
         if (viewName === 'dashboard') DOM.dashboardView.classList.remove('hidden');
     },
 
@@ -31,9 +40,33 @@ const UI = {
         const user = Storage.getUser();
         if (!user) return;
         DOM.welcomeMsg.textContent = `Hola, ${user.username}`;
+
+        if (Auth.isAdmin()) {
+            DOM.adminSection.classList.remove('hidden');
+            this.renderAdminTable();
+        } else {
+            DOM.adminSection.classList.add('hidden');
+        }
+
         this.renderDailyLogs();
         this.calculateStats();
         this.updateMonthSelector();
+    },
+
+    renderAdminTable() {
+        const data = Storage.getLatestStatusForAllUsers();
+        DOM.adminTableBody.innerHTML = data.map(item => `
+            <tr>
+                <td>${item.username}</td>
+                <td><span class="status-tag ${item.lastStatus}">${this.getLogLabel(item.lastStatus)}</span></td>
+                <td>${item.lastUpdate ? new Date(item.lastUpdate).toLocaleString() : 'Nunca'}</td>
+                <td>
+                    ${item.lastLocation ?
+                `<a href="https://www.google.com/maps?q=${item.lastLocation.lat},${item.lastLocation.lng}" target="_blank" class="map-link">Ver Mapa</a>`
+                : 'No disp.'}
+                </td>
+            </tr>
+        `).join('') || '<tr><td colspan="4" style="text-align:center;">No hay empleados registrados</td></tr>';
     },
 
     updateMonthSelector() {
@@ -63,12 +96,12 @@ const UI = {
     },
 
     getLogLabel(type) {
-        const labels = { 'in': 'Entrada', 'out': 'Salida', 'breakfast': 'Desayuno', 'snack': 'Merienda' };
+        const labels = { 'in': 'Entrada', 'out': 'Salida', 'breakfast': 'Desayuno', 'snack': 'Merienda', 'none': 'Sin registros' };
         return labels[type] || type;
     },
 
     getLogColor(type) {
-        const colors = { 'in': '#00ff88', 'out': '#ff4d4d', 'breakfast': '#ffcc00', 'snack': '#ffcc00' };
+        const colors = { 'in': '#00ff88', 'out': '#ff4d4d', 'breakfast': '#ffcc00', 'snack': '#ffcc00', 'none': 'gray' };
         return colors[type] || 'white';
     },
 
@@ -104,8 +137,6 @@ const UI = {
             if (next) {
                 endTime = new Date(next.timestamp).getTime();
             } else {
-                // If it's today, count up to now. If it's a past day, end at start (0 duration) or 23:59:59?
-                // Let's assume shift ends on 'out'. If last log is not 'out' and it's today, keep counting.
                 if (current.type !== 'out' && new Date(current.timestamp).toDateString() === new Date().toDateString()) {
                     endTime = Date.now();
                 } else {
@@ -176,10 +207,33 @@ const UI = {
 };
 
 // Event Listeners
+DOM.showRegister.addEventListener('click', (e) => {
+    e.preventDefault();
+    DOM.authForm.classList.add('hidden');
+    DOM.registerForm.classList.remove('hidden');
+});
+
+DOM.showLogin.addEventListener('click', (e) => {
+    e.preventDefault();
+    DOM.registerForm.classList.add('hidden');
+    DOM.authForm.classList.remove('hidden');
+});
+
 DOM.authForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const user = Auth.login(document.getElementById('username').value, document.getElementById('password').value);
     if (user) { UI.showView('dashboard'); UI.updateDashboard(); }
+    else alert('Usuario o contraseña incorrectos');
+});
+
+DOM.registerForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const result = Auth.register(document.getElementById('reg-username').value, document.getElementById('reg-password').value);
+    alert(result.message);
+    if (result.success) {
+        DOM.registerForm.classList.add('hidden');
+        DOM.authForm.classList.remove('hidden');
+    }
 });
 
 DOM.logoutBtn.addEventListener('click', () => {
@@ -194,13 +248,29 @@ document.querySelectorAll('.action-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
         const type = btn.id.split('-')[1];
         let logType = (type === 'check') ? (btn.id.includes('in') ? 'in' : 'out') : type;
-        Storage.addLog(logType);
-        UI.updateDashboard();
+
+        // Try geolocation
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    Storage.addLog(logType, pos.coords);
+                    UI.updateDashboard();
+                },
+                (err) => {
+                    console.warn('Geolocation error:', err);
+                    Storage.addLog(logType);
+                    UI.updateDashboard();
+                }
+            );
+        } else {
+            Storage.addLog(logType);
+            UI.updateDashboard();
+        }
     });
 });
 
 // Real-time update
-setInterval(() => { if (Auth.isLoggedIn()) UI.calculateStats(); }, 30000);
+setInterval(() => { if (Auth.isLoggedIn()) UI.updateDashboard(); }, 30000);
 
 // Init
 if (Auth.isLoggedIn()) { UI.showView('dashboard'); UI.updateDashboard(); }

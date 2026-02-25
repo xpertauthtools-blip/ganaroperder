@@ -16,6 +16,8 @@
             <div class="auth-card glass">
                 <h1 class="glow-text">Gana o Pierde</h1>
                 <p class="subtitle">Control de Tiempo Premium</p>
+                
+                <!-- Login Form -->
                 <form id="auth-form">
                     <div class="input-group">
                         <label for="username">Usuario</label>
@@ -26,6 +28,21 @@
                         <input type="password" id="password" required placeholder="••••••••">
                     </div>
                     <button type="submit" class="primary-btn">Entrar</button>
+                    <p class="toggle-auth">¿No tienes cuenta? <a href="#" id="show-register">Regístrate</a></p>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" class="hidden">
+                    <div class="input-group">
+                        <label for="reg-username">Nuevo Usuario</label>
+                        <input type="text" id="reg-username" required placeholder="Nombre de usuario">
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-password">Nueva Contraseña</label>
+                        <input type="password" id="reg-password" required placeholder="Mínimo 4 caracteres">
+                    </div>
+                    <button type="submit" class="primary-btn">Crear Cuenta</button>
+                    <p class="toggle-auth">¿Ya tienes cuenta? <a href="#" id="show-login">Inicia sesión</a></p>
                 </form>
             </div>
         </div>
@@ -41,6 +58,26 @@
             </nav>
 
             <main class="dashboard-grid">
+                <!-- Admin Dashboard (Visible only to admins) -->
+                <section id="admin-section" class="card glass admin-card hidden" style="grid-column: 1 / -1;">
+                    <h2 class="glow-text">Panel de Administración</h2>
+                    <div class="table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Empleado</th>
+                                    <th>Estado Actual</th>
+                                    <th>Última Actividad</th>
+                                    <th>Ubicación</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-table-body">
+                                <!-- Data populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
                 <!-- Clock Actions -->
                 <section class="card glass actions-card">
                     <h2>Registro de Hoy</h2>
