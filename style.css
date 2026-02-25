@@ -1,15 +1,18 @@
 :root {
     --bg-color: #05070a;
-    --card-bg: rgba(255, 255, 255, 0.03);
-    --glass-border: rgba(255, 255, 255, 0.1);
+    --card-bg: rgba(255, 255, 255, 0.07);
+    --glass-border: rgba(255, 255, 255, 0.15);
     --text-primary: #ffffff;
-    --text-secondary: #a0a0a0;
+    --text-secondary: #d1d1d1;
+    --text-muted: #94a3b8;
     --accent-primary: #00f2ff;
     --accent-secondary: #006aff;
     --success: #00ff88;
     --danger: #ff4d4d;
     --warning: #ffcc00;
     --font-family: 'Outfit', sans-serif;
+    /* Extra definitions for consistency */
+    --primary: var(--accent-primary);
 }
 
 * {
@@ -24,9 +27,9 @@ body {
     font-family: var(--font-family);
     min-height: 100vh;
     overflow-x: hidden;
-    background-image: 
-        radial-gradient(circle at 20% 20%, rgba(0, 106, 255, 0.1) 0%, transparent 40%),
-        radial-gradient(circle at 80% 80%, rgba(0, 242, 255, 0.05) 0%, transparent 40%);
+    background-image:
+        radial-gradient(circle at 20% 20%, rgba(0, 106, 255, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(0, 242, 255, 0.1) 0%, transparent 40%);
 }
 
 .glass {
@@ -65,7 +68,8 @@ body {
     text-align: left;
 }
 
-.admin-table th, .admin-table td {
+.admin-table th,
+.admin-table td {
     padding: 12px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
@@ -84,10 +88,26 @@ body {
     font-weight: 600;
 }
 
-.status-tag.in { background: rgba(0, 255, 136, 0.15); color: #00ff88; }
-.status-tag.out { background: rgba(255, 77, 77, 0.15); color: #ff4d4d; }
-.status-tag.breakfast, .status-tag.snack { background: rgba(255, 204, 0, 0.15); color: #ffcc00; }
-.status-tag.none { background: rgba(255, 255, 255, 0.1); color: gray; }
+.status-tag.in {
+    background: rgba(0, 255, 136, 0.15);
+    color: #00ff88;
+}
+
+.status-tag.out {
+    background: rgba(255, 77, 77, 0.15);
+    color: #ff4d4d;
+}
+
+.status-tag.breakfast,
+.status-tag.snack {
+    background: rgba(255, 204, 0, 0.15);
+    color: #ffcc00;
+}
+
+.status-tag.none {
+    background: rgba(255, 255, 255, 0.1);
+    color: gray;
+}
 
 .map-link {
     color: var(--primary);
@@ -118,6 +138,7 @@ body {
     margin-bottom: 8px;
     background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
     text-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
 }
@@ -142,7 +163,7 @@ body {
 .input-group input {
     width: 100%;
     padding: 12px 16px;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.08);
     border: 1px solid var(--glass-border);
     border-radius: 8px;
     color: white;
@@ -255,9 +276,18 @@ button {
     color: white;
 }
 
-.check-in { background-color: var(--success); }
-.check-out { background-color: var(--danger); }
-.break { background-color: var(--warning); color: #000; }
+.check-in {
+    background-color: var(--success);
+}
+
+.check-out {
+    background-color: var(--danger);
+}
+
+.break {
+    background-color: var(--warning);
+    color: #000;
+}
 
 .status-indicator {
     text-align: center;
@@ -310,8 +340,15 @@ button {
 
 /* Animations */
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Modal */
