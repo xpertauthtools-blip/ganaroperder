@@ -1,3 +1,10 @@
+const uuid = () => {
+    if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    return ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c =>
+        (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+    );
+};
+
 export const Storage = {
     KEYS: {
         USER: 'gp_user',
@@ -11,8 +18,13 @@ export const Storage = {
     },
 
     getUser() {
-        const user = localStorage.getItem(this.KEYS.USER);
-        return user ? JSON.parse(user) : null;
+        try {
+            const user = localStorage.getItem(this.KEYS.USER);
+            return user ? JSON.parse(user) : null;
+        } catch (e) {
+            console.error('Error parsing user data:', e);
+            return null;
+        }
     },
 
     clearUser() {
@@ -21,8 +33,13 @@ export const Storage = {
 
     // User Management
     getUsers() {
-        const users = localStorage.getItem(this.KEYS.USERS_LIST);
-        return users ? JSON.parse(users) : [];
+        try {
+            const users = localStorage.getItem(this.KEYS.USERS_LIST);
+            return users ? JSON.parse(users) : [];
+        } catch (e) {
+            console.error('Error parsing users list:', e);
+            return [];
+        }
     },
 
     saveUsers(users) {
@@ -39,8 +56,13 @@ export const Storage = {
 
     // Log Management
     getLogs() {
-        const logs = localStorage.getItem(this.KEYS.LOGS);
-        return logs ? JSON.parse(logs) : [];
+        try {
+            const logs = localStorage.getItem(this.KEYS.LOGS);
+            return logs ? JSON.parse(logs) : [];
+        } catch (e) {
+            console.error('Error parsing user logs:', e);
+            return [];
+        }
     },
 
     saveLogs(logs) {
@@ -48,8 +70,13 @@ export const Storage = {
     },
 
     getAllLogs() {
-        const logs = localStorage.getItem(this.KEYS.GLOBAL_LOGS);
-        return logs ? JSON.parse(logs) : [];
+        try {
+            const logs = localStorage.getItem(this.KEYS.GLOBAL_LOGS);
+            return logs ? JSON.parse(logs) : [];
+        } catch (e) {
+            console.error('Error parsing global logs:', e);
+            return [];
+        }
     },
 
     saveAllLogs(logs) {
@@ -61,7 +88,7 @@ export const Storage = {
         if (!user) return null;
 
         const newLog = {
-            id: crypto.randomUUID(),
+            id: uuid(),
             username: user.username,
             type, // 'in', 'out', 'breakfast', 'snack'
             timestamp,
@@ -83,19 +110,24 @@ export const Storage = {
 
     // Admin View Aggregate
     getLatestStatusForAllUsers() {
-        const users = this.getUsers().filter(u => u.username !== 'admin');
-        const allLogs = this.getAllLogs();
-        
-        return users.map(user => {
-            const userLogs = allLogs.filter(l => l.username === user.username)
-                                   .sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
-            return {
-                username: user.username,
-                lastStatus: userLogs[0] ? userLogs[0].type : 'none',
-                lastUpdate: userLogs[0] ? userLogs[0].timestamp : null,
-                lastLocation: userLogs[0] ? userLogs[0].location : null
-            };
-        });
+        try {
+            const users = this.getUsers().filter(u => u.username !== 'admin');
+            const allLogs = this.getAllLogs();
+
+            return users.map(user => {
+                const userLogs = allLogs.filter(l => l.username === user.username)
+                    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                return {
+                    username: user.username,
+                    lastStatus: userLogs[0] ? userLogs[0].type : 'none',
+                    lastUpdate: userLogs[0] ? userLogs[0].timestamp : null,
+                    lastLocation: userLogs[0] ? userLogs[0].location : null
+                };
+            });
+        } catch (e) {
+            console.error('Error aggregating status for admin:', e);
+            return [];
+        }
     },
 
     getLogsForDay(date) {
@@ -107,10 +139,10 @@ export const Storage = {
         const curr = new Date(date);
         const first = curr.getDate() - curr.getDay(); // Sunday
         const last = first + 6;
-        
-        const firstDay = new Date(curr.setDate(first)).setHours(0,0,0,0);
-        const lastDay = new Date(curr.setDate(last)).setHours(23,59,59,999);
-        
+
+        const firstDay = new Date(curr.setDate(first)).setHours(0, 0, 0, 0);
+        const lastDay = new Date(curr.setDate(last)).setHours(23, 59, 59, 999);
+
         return this.getLogs().filter(log => {
             const time = new Date(log.timestamp).getTime();
             return time >= firstDay && time <= lastDay;

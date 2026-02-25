@@ -221,14 +221,27 @@ DOM.showLogin.addEventListener('click', (e) => {
 
 DOM.authForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const user = Auth.login(document.getElementById('username').value, document.getElementById('password').value);
-    if (user) { UI.showView('dashboard'); UI.updateDashboard(); }
-    else alert('Usuario o contraseña incorrectos');
+    console.log('Login attempt...');
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const user = Auth.login(username, password);
+    if (user) {
+        console.log('Login success:', user.username);
+        UI.showView('dashboard');
+        UI.updateDashboard();
+    } else {
+        console.log('Login failed');
+        alert('Usuario o contraseña incorrectos');
+    }
 });
 
 DOM.registerForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const result = Auth.register(document.getElementById('reg-username').value, document.getElementById('reg-password').value);
+    console.log('Registration attempt...');
+    const username = document.getElementById('reg-username').value;
+    const password = document.getElementById('reg-password').value;
+    const result = Auth.register(username, password);
+    console.log('Registration result:', result);
     alert(result.message);
     if (result.success) {
         DOM.registerForm.classList.add('hidden');
