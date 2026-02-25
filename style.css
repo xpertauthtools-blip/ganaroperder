@@ -120,6 +120,36 @@ body {
     border-bottom: 1px dashed var(--primary);
 }
 
+.admin-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.summary-card-mini {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.summary-card-mini .label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.summary-card-mini .value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
 /* Auth View */
 #auth-view {
     display: flex;

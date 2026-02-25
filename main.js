@@ -54,19 +54,89 @@ const UI = {
     },
 
     renderAdminTable() {
-        const data = Storage.getLatestStatusForAllUsers();
-        DOM.adminTableBody.innerHTML = data.map(item => `
-            <tr>
-                <td>${item.username}</td>
-                <td><span class="status-tag ${item.lastStatus}">${this.getLogLabel(item.lastStatus)}</span></td>
-                <td>${item.lastUpdate ? new Date(item.lastUpdate).toLocaleString() : 'Nunca'}</td>
-                <td>
-                    ${item.lastLocation ?
-                `<a href="https://www.google.com/maps?q=${item.lastLocation.lat},${item.lastLocation.lng}" target="_blank" class="map-link">Ver Mapa</a>`
-                : 'No disp.'}
-                </td>
-            </tr>
-        `).join('') || '<tr><td colspan="4" style="text-align:center;">No hay empleados registrados</td></tr>';
+        const users = Storage.getUsers().filter(u => u.username !== 'admin');
+        const allLogs = Storage.getAllLogs();
+        let globalWorkToday = 0;
+        let globalWorkWeek = 0;
+        let activeCount = 0;
+
+        const tableHTML = users.map(user => {
+            const userLogs = allLogs.filter(l => l.username === user.username)
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            const lastLog = userLogs[0];
+            const status = lastLog ? lastLog.type : 'none';
+            if (status === 'in') activeCount++;
+
+            // Calculate individual stats
+            const dayLogs = userLogs.filter(l => new Date(l.timestamp).toDateString() === new Date().toDateString());
+            const weekLogs = this.getLogsForWeekFromData(userLogs, new Date());
+
+            const statsToday = this.calculateTime(dayLogs);
+            const statsWeek = this.calculateTime(weekLogs);
+
+            globalWorkToday += statsToday.work;
+            globalWorkWeek += statsWeek.work;
+
+            return `
+                <tr>
+                    <td>${user.username}</td>
+                    <td><span class="status-tag ${status}">${this.getLogLabel(status)}</span></td>
+                    <td style="color:var(--success); font-weight:600;">${this.formatDuration(statsToday.work)}</td>
+                    <td style="color:var(--accent-primary);">${this.formatDuration(statsWeek.work)}</td>
+                    <td>${lastLog ? new Date(lastLog.timestamp).toLocaleTimeString() : '---'}</td>
+                    <td>
+                        ${lastLog && lastLog.location ?
+                    `<a href="https://www.google.com/maps?q=${lastLog.location.lat},${lastLog.location.lng}" target="_blank" class="map-link">📍 Ver Mapa</a>`
+                    : '<span style="color:gray;font-size:0.8rem;">No disp.</span>'}
+                    </td>
+                </tr>
+            `;
+        }).join('') || '<tr><td colspan="6" style="text-align:center;">No hay empleados registrados</td></tr>';
+
+        DOM.adminTableBody.innerHTML = tableHTML;
+
+        // Render Global Summary
+        this.renderAdminGlobalSummary(activeCount, users.length, globalWorkToday, globalWorkWeek);
+    },
+
+    renderAdminGlobalSummary(active, total, workToday, workWeek) {
+        let summaryContainer = document.getElementById('admin-global-summary');
+        if (!summaryContainer) {
+            summaryContainer = document.createElement('div');
+            summaryContainer.id = 'admin-global-summary';
+            summaryContainer.className = 'admin-summary-grid';
+            DOM.adminSection.insertBefore(summaryContainer, DOM.adminSection.querySelector('.table-container'));
+        }
+
+        summaryContainer.innerHTML = `
+            <div class="summary-card-mini">
+                <span class="label">Activos</span>
+                <span class="value" style="color:var(--success)">${active} / ${total}</span>
+            </div>
+            <div class="summary-card-mini">
+                <span class="label">Total Hoy (Plantilla)</span>
+                <span class="value">${this.formatDuration(workToday)}</span>
+            </div>
+            <div class="summary-card-mini">
+                <span class="label">Total Semana (Plantilla)</span>
+                <span class="value">${this.formatDuration(workWeek)}</span>
+            </div>
+        `;
+    },
+
+    // Helper for week filtering from raw data
+    getLogsForWeekFromData(logs, date) {
+        const curr = new Date(date);
+        const first = curr.getDate() - curr.getDay();
+        const last = first + 6;
+        const firstDay = new Date(curr.setDate(first)).setHours(0, 0, 0, 0);
+        const lastDay = new Date(curr.setDate(last)).setHours(23, 59, 59, 999);
+
+        return logs.filter(log => {
+            const time = new Date(log.timestamp).getTime();
+            return time >= firstDay && time <= lastDay;
+        });
     },
 
     updateMonthSelector() {
